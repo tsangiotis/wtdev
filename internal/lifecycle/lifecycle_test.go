@@ -107,6 +107,33 @@ health: `+srv.URL+`
 	}
 }
 
+func TestDown_RunsCommand(t *testing.T) {
+	dir := t.TempDir()
+	wtDir := filepath.Join(dir, ".worktrees", "feat-foo")
+	_ = os.MkdirAll(wtDir, 0o755)
+
+	writeConfig(t, dir, `name: demo
+up: echo up
+down: 'echo DOWN $WTDEV_SLUG > $PWD/down.log'
+`)
+
+	c := loadConfig(t, dir)
+	wt := git.Worktree{Path: wtDir, Branch: "feat/foo"}
+
+	svc := Service{Config: c, Worktree: wt}
+	if err := svc.Down(context.Background(), DownOpts{}); err != nil {
+		t.Fatalf("Down: %v", err)
+	}
+
+	got, err := os.ReadFile(filepath.Join(wtDir, "down.log"))
+	if err != nil {
+		t.Fatalf("read down.log: %v", err)
+	}
+	if string(got) != "DOWN feat-foo\n" {
+		t.Errorf("down.log = %q", string(got))
+	}
+}
+
 func loadConfig(t *testing.T, dir string) *config.Config {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Join(dir, ".wtdev.yml"))
