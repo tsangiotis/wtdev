@@ -17,7 +17,7 @@ make build
 sudo install bin/wtdev /usr/local/bin/wtdev   # or copy somewhere on $PATH
 ```
 
-Requires Go 1.22+, Docker (for runtime), and git.
+Requires Go 1.25+, Docker (for runtime), and git.
 
 ## Quickstart
 
