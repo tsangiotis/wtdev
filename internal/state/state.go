@@ -83,3 +83,15 @@ func (db *DB) ListWorktrees(ctx context.Context, project string) ([]WorktreeRow,
 	}
 	return out, rows.Err()
 }
+
+// DeleteWorktree removes one row.
+func (db *DB) DeleteWorktree(ctx context.Context, project, slug string) error {
+	_, err := db.ExecContext(ctx, "DELETE FROM worktrees WHERE project_name = ? AND slug = ?", project, slug)
+	return err
+}
+
+// DeleteProject removes every row for a project.
+func (db *DB) DeleteProject(ctx context.Context, project string) error {
+	_, err := db.ExecContext(ctx, "DELETE FROM worktrees WHERE project_name = ?", project)
+	return err
+}

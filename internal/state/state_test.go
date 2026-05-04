@@ -68,3 +68,45 @@ func TestUpsertAndList(t *testing.T) {
 		t.Errorf("unexpected rows: %+v", rows)
 	}
 }
+
+func TestDeleteWorktree(t *testing.T) {
+	dir := t.TempDir()
+	db, err := Open(filepath.Join(dir, "x.db"))
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	defer db.Close()
+	ctx := context.Background()
+
+	_ = db.UpsertWorktree(ctx, WorktreeRow{ProjectName: "p", Slug: "a", Path: "/a", LastSeenAt: 1})
+	_ = db.UpsertWorktree(ctx, WorktreeRow{ProjectName: "p", Slug: "b", Path: "/b", LastSeenAt: 1})
+
+	if err := db.DeleteWorktree(ctx, "p", "a"); err != nil {
+		t.Fatalf("DeleteWorktree: %v", err)
+	}
+	rows, _ := db.ListWorktrees(ctx, "p")
+	if len(rows) != 1 || rows[0].Slug != "b" {
+		t.Errorf("unexpected rows: %+v", rows)
+	}
+}
+
+func TestDeleteProject(t *testing.T) {
+	dir := t.TempDir()
+	db, err := Open(filepath.Join(dir, "x.db"))
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	defer db.Close()
+	ctx := context.Background()
+
+	_ = db.UpsertWorktree(ctx, WorktreeRow{ProjectName: "p", Slug: "a", Path: "/a", LastSeenAt: 1})
+	_ = db.UpsertWorktree(ctx, WorktreeRow{ProjectName: "q", Slug: "a", Path: "/a2", LastSeenAt: 1})
+
+	if err := db.DeleteProject(ctx, "p"); err != nil {
+		t.Fatalf("DeleteProject: %v", err)
+	}
+	rows, _ := db.ListWorktrees(ctx, "")
+	if len(rows) != 1 || rows[0].ProjectName != "q" {
+		t.Errorf("unexpected rows: %+v", rows)
+	}
+}
