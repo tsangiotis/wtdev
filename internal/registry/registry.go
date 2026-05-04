@@ -14,8 +14,8 @@ import (
 // Project is a single repo registered with wtdev.
 type Project struct {
 	Name         string    `json:"name"`
-	Path         string    `json:"path"`           // absolute repo root
-	ConfigHash   string    `json:"config_hash"`    // sha256 of .wtdev.yml
+	Path         string    `json:"path"`        // absolute repo root
+	ConfigHash   string    `json:"config_hash"` // sha256 of .wtdev.yml
 	RegisteredAt time.Time `json:"registered_at"`
 }
 
