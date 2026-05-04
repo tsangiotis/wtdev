@@ -2,3 +2,8 @@
 *.swp
 .idea/
 .vscode/
+
+bin/
+*.test
+*.out
+coverage.out
