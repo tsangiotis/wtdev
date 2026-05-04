@@ -70,6 +70,36 @@ func (c *Config) Validate() error {
 	return nil
 }
 
+// WithDefaults fills any unset optional fields with their documented defaults.
+// It does not mutate fields the user set explicitly. Required fields (Name, Up,
+// Down) are NOT defaulted — call Validate() first or after.
+func (c *Config) WithDefaults() {
+	if c.WorktreesDir == "" {
+		c.WorktreesDir = ".worktrees"
+	}
+	if c.SlugFrom == "" {
+		c.SlugFrom = "dirname"
+	}
+	if c.Logs == "" {
+		c.Logs = "docker compose logs -f"
+	}
+	if c.Shell == "" {
+		c.Shell = "docker compose exec web bash"
+	}
+	if c.HealthInterval == "" {
+		c.HealthInterval = "15s"
+	}
+	if c.ProjectName == "" {
+		c.ProjectName = "{name}-{slug}"
+	}
+	if c.AutoUp == "" {
+		c.AutoUp = "never"
+	}
+	if c.AutoDown == "" {
+		c.AutoDown = "on_remove"
+	}
+}
+
 func validateSlugFrom(s string) error {
 	switch s {
 	case "dirname", "branch":

@@ -77,3 +77,45 @@ func TestValidate_SlugFromRegexMustHaveCaptureGroup(t *testing.T) {
 		t.Errorf("unexpected error for regex with capture group: %v", err)
 	}
 }
+
+func TestWithDefaults_FillsBlanks(t *testing.T) {
+	c := &Config{Name: "my-app", Up: "u", Down: "d"}
+	c.WithDefaults()
+	if c.WorktreesDir != ".worktrees" {
+		t.Errorf("WorktreesDir = %q", c.WorktreesDir)
+	}
+	if c.SlugFrom != "dirname" {
+		t.Errorf("SlugFrom = %q", c.SlugFrom)
+	}
+	if c.Logs != "docker compose logs -f" {
+		t.Errorf("Logs = %q", c.Logs)
+	}
+	if c.Shell != "docker compose exec web bash" {
+		t.Errorf("Shell = %q", c.Shell)
+	}
+	if c.HealthInterval != "15s" {
+		t.Errorf("HealthInterval = %q", c.HealthInterval)
+	}
+	if c.ProjectName != "{name}-{slug}" {
+		t.Errorf("ProjectName = %q", c.ProjectName)
+	}
+	if c.AutoUp != "never" {
+		t.Errorf("AutoUp = %q", c.AutoUp)
+	}
+	if c.AutoDown != "on_remove" {
+		t.Errorf("AutoDown = %q", c.AutoDown)
+	}
+}
+
+func TestWithDefaults_DoesNotOverrideExplicitValues(t *testing.T) {
+	c := &Config{
+		Name: "my-app", Up: "u", Down: "d",
+		WorktreesDir: "trees", SlugFrom: "branch",
+		Logs: "tail", Shell: "sh", HealthInterval: "30s",
+		ProjectName: "x-{slug}", AutoUp: "on_create", AutoDown: "never",
+	}
+	c.WithDefaults()
+	if c.WorktreesDir != "trees" || c.SlugFrom != "branch" || c.Logs != "tail" || c.Shell != "sh" || c.HealthInterval != "30s" || c.ProjectName != "x-{slug}" || c.AutoUp != "on_create" || c.AutoDown != "never" {
+		t.Errorf("defaults overrode explicit values: %+v", c)
+	}
+}
